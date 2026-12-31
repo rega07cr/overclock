@@ -37,7 +37,22 @@ migrateOnce();
 
 function loadSnaps() { return readJson(SNAP_FILE, {}); }
 function saveSnaps(s) { writeJson(SNAP_FILE, s); }
-function putSnap(key, snap) { const all = loadSnaps(); all[key] = { when: new Date().toISOString(), snap }; saveSnaps(all); }
+// v1.5: il salvataggio conserva il valore ORIGINALE. Se la stessa chiave viene
+// riscritta (es. FPS MAX premuto due volte), il "prima" vero non viene sovrascritto.
+function putSnap(key, snap) {
+  const all = loadSnaps();
+  const old = all[key] && all[key].snap;
+  if (old && snap && Array.isArray(old.regs) && Array.isArray(snap.regs)) {
+    const seen = new Map(old.regs.map(r => [r.path + '|' + r.name, r]));
+    for (const r of snap.regs) {
+      const o = seen.get(r.path + '|' + r.name);
+      if (o) { r.prev = o.prev; r.prevKind = o.prevKind; }
+    }
+  }
+  if (key === 'poweroverlay' && old && snap && old.prev !== undefined) snap.prev = old.prev;
+  all[key] = { when: new Date().toISOString(), snap };
+  saveSnaps(all);
+}
 function getSnap(key) { return (loadSnaps()[key] || {}).snap || null; }
 
 function loadModState() { return readJson(STATE_FILE, {}); }

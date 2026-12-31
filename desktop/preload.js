@@ -20,10 +20,14 @@ contextBridge.exposeInMainWorld('overclock', {
   fanReset: () => ipcRenderer.invoke('fan:reset'),
   fanVendor: () => ipcRenderer.invoke('fan:open-vendor'),
   nvidia: (action, arg) => ipcRenderer.invoke('nvidia:run', action, arg),
-  version: '1.4.3',
+  version: '1.5.0',
+  rtSample: () => ipcRenderer.invoke('rt:sample'),
+  snapList: () => ipcRenderer.invoke('snap:list'),
+  snapRestoreAll: () => ipcRenderer.invoke('snap:restore-all'),
+  snapRestoreOne: (key) => ipcRenderer.invoke('snap:restore-one', key),
   hwProfile: () => ipcRenderer.invoke('hw:profile'),
   gameEstimate: (id) => ipcRenderer.invoke('game:estimate', id),
   tune: (action, arg) => ipcRenderer.invoke('tuning:run', action, arg),
-  appVersion: '1.4.3',
+  appVersion: '1.5.0',
   platform: process.platform
 });

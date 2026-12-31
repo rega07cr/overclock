@@ -109,10 +109,10 @@
     let s = null;
     try { if (isElectron) s = await window.overclock.stats(); } catch {}
     if (!s) {
-      const mem = performance.memory ? performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit : 0.42;
-      s = { freePct: Math.round((1 - mem) * 100) || 42, tempC: 44 + Math.round(Math.random() * 6), fpsBoost: window.__fps || false };
+      const mem = performance.memory ? performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit : 0;
+      s = { freePct: mem ? Math.round((1 - mem) * 100) : 0, tempC: null, fpsBoost: window.__fps || false };
     }
-    $('#qStats').textContent = `[RAM: ${s.freePct}% Free] [CPU Temp: ${s.tempC}°C] [FPS Boost: ${s.fpsBoost ? 'ON' : 'OFF'}]`;
+    $('#qStats').textContent = `[RAM: ${s.freePct}% libera] [Temp CPU: ${s.tempC ? s.tempC + '°C' : 'n/d'}] [FPS Boost: ${s.fpsBoost ? 'ON' : 'OFF'}]`;
     $('#platLabel').textContent = isElectron ? window.overclock.platform : (navigator.platform + ' (demo browser)');
   }
 
@@ -513,7 +513,115 @@
     if (b.dataset.view === 'nvidia') window.overclock.nvidia('status').then(r => nvPaint(r && r.gpu)).catch(() => {});
   }));
   const _av = $('#appVersion');
-  if (_av) _av.textContent = 'v' + ((isElectron && window.overclock.version) || '1.4.3') + ' · SAFE';
+  if (_av) _av.textContent = 'v' + ((isElectron && window.overclock.version) || '1.5.0') + ' · SAFE';
+
+  // ---------- v1.5: monitor in tempo reale (valori misurati, ogni secondo) ----------
+  const liveHist = { cpu: [], gpu: [] };
+  const fmt = v => (v === null || v === undefined || !isFinite(v)) ? 'n/d' : String(Math.round(v));
+  function drawChart(){
+    const cv = $('#liveChart'); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 600, h = cv.clientHeight || 64;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { const y = (h / 4) * i; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const line = (arr, color) => {
+      if (arr.length < 2) return;
+      ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = (i / (arr.length - 1)) * w;
+        const y = h - (Math.min(100, Math.max(0, v)) / 100) * (h - 6) - 3;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
+    };
+    line(liveHist.cpu, '#28e2ff');
+    line(liveHist.gpu, '#a06bff');
+    ctx.font = '9px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#28e2ff'; ctx.fillText('CPU', 6, 11);
+    ctx.fillStyle = '#a06bff'; ctx.fillText('GPU', 36, 11);
+  }
+  let liveBusy = false;
+  async function liveTick(){
+    if (!isElectron || liveBusy) return;
+    liveBusy = true;
+    try {
+      const s = await window.overclock.rtSample();
+      const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+      const bar = (id, pct) => { const el = $(id); if (el) el.style.width = Math.max(0, Math.min(100, pct == null ? 0 : pct)) + '%'; };
+      const cpu = s.cpu ? s.cpu.pct : null;
+      set('#ltCpu', cpu == null ? '…' : cpu + '%');
+      set('#ltCpuSub', (s.cpu.cores || '?') + ' thread · temp ' + (s.cpu.tempC ? s.cpu.tempC + '°C' : 'n/d'));
+      bar('#lbCpu', cpu);
+      set('#ltRam', s.ram.pct + '%');
+      set('#ltRamSub', s.ram.usedGB + ' / ' + s.ram.totalGB + ' GB');
+      bar('#lbRam', s.ram.pct);
+      const g = s.gpu || {};
+      if (g.available) {
+        set('#ltGpu', fmt(g.utilPct) + '%');
+        set('#ltGpuSub', String(g.name || 'NVIDIA').replace(/NVIDIA GeForce /i, ''));
+        bar('#lbGpu', g.utilPct);
+        set('#ltTemp', fmt(g.tempC) + '°C');
+        set('#ltTempSub', 'ventola ' + (g.fanPct == null ? 'n/d' : fmt(g.fanPct) + '%') + ' · ' + (g.powerW == null ? 'W n/d' : fmt(g.powerW) + ' W'));
+        bar('#lbTemp', g.tempC == null ? 0 : (g.tempC / 100) * 100);
+        set('#ltVram', g.vramUsedMB == null ? 'n/d' : fmt(g.vramUsedMB) + ' MB');
+        set('#ltVramSub', g.vramTotalMB == null ? 'totale n/d' : 'su ' + fmt(g.vramTotalMB) + ' MB');
+        set('#ltClk', g.clockMHz == null ? 'n/d' : fmt(g.clockMHz) + ' MHz');
+        set('#ltClkSub', 'mem ' + (g.memClockMHz == null ? 'n/d' : fmt(g.memClockMHz) + ' MHz'));
+      } else {
+        ['#ltGpu', '#ltTemp', '#ltVram', '#ltClk'].forEach(id => set(id, 'n/d'));
+        set('#ltGpuSub', 'driver NVIDIA non disponibile'); set('#ltTempSub', '—'); set('#ltVramSub', '—'); set('#ltClkSub', '—');
+      }
+      set('#liveSrc', 'disco C: ' + (s.disk ? s.disk.freeGB + ' GB liberi' : 'n/d') + ' · acceso da ' + s.uptimeMin + ' min');
+      if (cpu != null) { liveHist.cpu.push(cpu); if (liveHist.cpu.length > 60) liveHist.cpu.shift(); }
+      if (g.available && g.utilPct != null) { liveHist.gpu.push(g.utilPct); if (liveHist.gpu.length > 60) liveHist.gpu.shift(); }
+      drawChart();
+    } catch { /* lettura fallita: resta l'ultimo valore buono */ }
+    liveBusy = false;
+  }
+  if (isElectron) { liveTick(); setInterval(liveTick, 1000); }
+  else { const c = $('#liveSrc'); if (c) c.textContent = 'demo browser: apri l\u2019app desktop per i valori reali'; }
+
+  // ---------- v1.5: salvataggi e ripristino totale ----------
+  async function loadSnaps(){
+    const box = $('#snapList'); if (!box) return;
+    if (!isElectron) { box.textContent = 'Demo browser: qui vedi i salvataggi reali delle modifiche applicate.'; return; }
+    try {
+      const items = await window.overclock.snapList();
+      box.innerHTML = '';
+      if (!items.length) { box.textContent = 'Nessun salvataggio: non hai ancora applicato modifiche.'; return; }
+      items.forEach(it => {
+        const row = document.createElement('div'); row.className = 'snap-row';
+        const when = it.when ? new Date(it.when).toLocaleString('it-IT') : '—';
+        const txt = document.createElement('div'); txt.className = 'snap-txt';
+        const b = document.createElement('b'); b.textContent = it.label;
+        const sm = document.createElement('small'); sm.textContent = when + ' · ' + it.items + ' valori salvati';
+        txt.append(b, sm);
+        const btn = document.createElement('button'); btn.className = 'ghost sm'; btn.textContent = '↩ Ripristina';
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          const log = document.querySelector('[data-log="snap"]'); log.textContent = '↩ ripristino “' + it.label + '”…';
+          try { log.textContent = mark(await window.overclock.snapRestoreOne(it.key)); } catch(e){ log.textContent = '✕ ' + e.message; }
+          loadSnaps(); refreshStats();
+        });
+        row.append(txt, btn); box.appendChild(row);
+      });
+    } catch(e){ box.textContent = 'Errore: ' + e.message; }
+  }
+  const _snapR = $('#snapRefresh'); if (_snapR) _snapR.addEventListener('click', loadSnaps);
+  const _snapA = $('#snapRestoreAll'); if (_snapA) _snapA.addEventListener('click', async () => {
+    const log = document.querySelector('[data-log="snap"]');
+    if (isElectron && !window.confirm('Rimettere TUTTO come prima dell\u2019app (sistema, GPU, NVIDIA, alimentazione, aspetto, testo)? Le tue app e i giochi non vengono toccati.')) return;
+    log.textContent = '↩ ripristino totale…';
+    if (isElectron) { try { log.textContent = mark(await window.overclock.snapRestoreAll()); } catch(e){ log.textContent = '✕ ' + e.message; } }
+    else log.textContent = '↩ Demo: tutto ripristinato.';
+    loadSnaps(); refreshStats();
+  });
+  if (isElectron) loadSnaps();
 
   // ---------- Ollama badge ----------
   async function ollamaPing(){

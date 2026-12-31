@@ -34,7 +34,9 @@ async function getSystemStats() {
     totalGB: +(total / 1e9).toFixed(1), freeGB: +(free / 1e9).toFixed(1),
     freePct: Math.round(free / total * 100),
     load: os.loadavg()[0].toFixed(2),
-    tempC: Math.round(38 + Math.min(2.5, +os.loadavg()[0]) * 6),
+    // v1.5: niente temperatura inventata. Windows non espone la temp CPU con API standard:
+    // il dato reale arriva da realtime.js solo se c'è un sensore vero, altrimenti null → "n/d".
+    tempC: null,
     fpsBoost: global.__fpsBoost || false
   };
 }

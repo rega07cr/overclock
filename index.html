@@ -73,7 +73,7 @@
             <div class="mock-quick">VERIFICATO ✓ policy attiva · CPU 100% · clock lock</div>
           </div>
         </div>
-        <div class="mock-ver">v1.4.3 · SAFE</div>
+        <div class="mock-ver">v1.5.0 · SAFE</div>
       </div>
       <p class="mock-hint">🖱️ muovi il mouse — mockup 3D · <a href="desktop/renderer/index.html">apri la demo live →</a></p>
     </div>
@@ -262,29 +262,29 @@
   <div class="dl-grid">
     <article class="dl-card" id="dl-win">
       <div class="dl-os">🪟 Windows <span>10 / 11 · x64 / ARM64</span></div>
-      <a class="btn-neon sm" href="releases/overclock-1.4.3-win-setup.exe" download>Direct Download Installer ⬇</a>
+      <a class="btn-neon sm" href="releases/overclock-1.5.0-win-setup.exe" download>Direct Download Installer ⬇</a>
       <ul class="dl-list">
-        <li><a href="releases/overclock-1.4.3-win-setup.exe" download>Overclock-Setup installer <span>⭐ avvio veloce</span></a></li>
-        <li><a href="releases/overclock-1.4.3-win-x64.exe" download>Overclock portable <span>no install</span></a></li>
-        <li><a href="releases/overclock-1.4.3-win-x64.msi" download>MSI <span>per flotte / GPO</span></a></li>
+        <li><a href="releases/overclock-1.5.0-win-setup.exe" download>Overclock-Setup installer <span>⭐ avvio veloce</span></a></li>
+        <li><a href="releases/overclock-1.5.0-win-x64.exe" download>Overclock portable <span>no install</span></a></li>
+        <li><a href="releases/overclock-1.5.0-win-x64.msi" download>MSI <span>per flotte / GPO</span></a></li>
       </ul>
       <div class="req">Requisiti: Windows 10 21H2+, 4 GB RAM, WebView2. NVIDIA MAX richiede il driver NVIDIA (nvidia-smi).</div>
     </article>
     <article class="dl-card" id="dl-mac">
       <div class="dl-os">🍎 macOS <span>M1/M2/M3/M4 + Intel</span></div>
-      <a class="btn-neon sm" href="releases/overclock-1.4.3-mac-universal.dmg" download>Direct Download .dmg ⬇</a>
+      <a class="btn-neon sm" href="releases/overclock-1.5.0-mac-universal.dmg" download>Direct Download .dmg ⬇</a>
       <ul class="dl-list">
-        <li><a href="releases/overclock-1.4.3-mac-universal.dmg" download>Overclock universal <span>Apple Silicon + Intel</span></a></li>
+        <li><a href="releases/overclock-1.5.0-mac-universal.dmg" download>Overclock universal <span>Apple Silicon + Intel</span></a></li>
       </ul>
       <div class="req">Requisiti: macOS 13+, Game Mode supportato su Apple Silicon.</div>
     </article>
     <article class="dl-card" id="dl-linux">
       <div class="dl-os">🐧 Linux <span>Ubuntu · Fedora · Arch</span></div>
-      <a class="btn-neon sm" href="releases/overclock-1.4.3-linux.AppImage" download>Direct Download .AppImage ⬇</a>
+      <a class="btn-neon sm" href="releases/overclock-1.5.0-linux.AppImage" download>Direct Download .AppImage ⬇</a>
       <ul class="dl-list">
-        <li><a href="releases/overclock-1.4.3-linux.AppImage" download>AppImage <span>portable</span></a></li>
-        <li><a href="releases/overclock-1.4.3-linux.deb" download>.deb <span>Debian/Ubuntu</span></a></li>
-        <li><a href="releases/overclock-1.4.3-linux.tar.gz" download>.tar.gz <span>qualsiasi distro</span></a></li>
+        <li><a href="releases/overclock-1.5.0-linux.AppImage" download>AppImage <span>portable</span></a></li>
+        <li><a href="releases/overclock-1.5.0-linux.deb" download>.deb <span>Debian/Ubuntu</span></a></li>
+        <li><a href="releases/overclock-1.5.0-linux.tar.gz" download>.tar.gz <span>qualsiasi distro</span></a></li>
       </ul>
       <div class="req">Requisiti: glibc 2.35+, gamemode opzionale. NVIDIA: nvidia-smi + nvidia-settings.</div>
     </article>
@@ -292,7 +292,20 @@
 
   <div class="changelog">
     <div class="ch-box">
-      <h3>Changelog — v1.4.3 <span class="tag">nuova</span> <small>· cosa cambia dalla v1.4.0</small></h3>
+      <h3>Changelog — v1.5.0 <span class="tag">nuova</span> <small>· cosa cambia dalla v1.4.3</small></h3>
+      <p class="sec-sub inset">Monitor live con valori veri e salvataggi con ripristino.</p>
+      <ul>
+        <li>📊 <b>v1.5.0 — Monitor in tempo reale, valori veri.</b><br>
+          <i>Cosa fa:</i> ogni secondo legge dal PC CPU %, RAM, GPU %/temperatura/VRAM/clock e disco libero, con grafico. Dove Windows non espone il dato (esempio: temperatura CPU senza sensori) scrive <b>n/d</b>: nessun numero inventato, la vecchia temperatura simulata è stata rimossa.<br>
+          <i>Dove:</i> sezione FPS MAX, in alto.</li>
+        <li>💾 <b>Salvataggi e ripristino.</b><br>
+          <i>Cosa fa:</i> ogni modifica resta permanente, ma salva in <code>~/.overclock</code> il valore di prima. In Settings c'è l'elenco dei salvataggi: annulli una singola voce o <b>tutto com'era prima</b>. Il valore originale non viene più sovrascritto se applichi due volte.<br>
+          <i>Come si annulla:</i> Settings → Salvataggi e ripristino → ↩ Ripristina.</li>
+        <li>↩ Storico: <b>v1.4.3</b> profilo 3D NVIDIA via NVAPI, GPU dedicata per gioco, alimentazione “Prestazioni massime”.</li>
+      </ul>
+    </div>
+    <div class="ch-box">
+      <h3>Changelog — v1.4.3 <span class="tag ghost">storico</span> <small>· cosa cambia dalla v1.4.0</small></h3>
       <p class="sec-sub inset">La patch che toglie i tweak che facevano perdere FPS e applica il profilo NVIDIA completo.</p>
       <ul>
         <li>🛠 <b>v1.4.3 — Perché perdevi FPS, e cosa è cambiato.</b><br>
@@ -353,7 +366,7 @@ Verifica (PowerShell): Get-FileHash .\Overclock* -Algorithm SHA256</pre>
 <footer class="footer">
   <div class="foot-inner">
     <div><b>⚡ OVERCLOCK</b> — One App, Total Power.<br><small>Creato da <b>REGA</b> · © 2026 REGA — Tutti i diritti riservati.</small></div>
-    <div class="foot-links"><a href="#top">Top ↑</a><a href="desktop/renderer/index.html">Demo app</a><a href="README.md">README</a><span class="foot-ver">v1.4.3</span></div>
+    <div class="foot-links"><a href="#top">Top ↑</a><a href="desktop/renderer/index.html">Demo app</a><a href="README.md">README</a><span class="foot-ver">v1.5.0</span></div>
   </div>
 </footer>
 

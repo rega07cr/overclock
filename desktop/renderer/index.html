@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OVERCLOCK DESKTOP ENGINE v1.4</title>
+<title>OVERCLOCK DESKTOP ENGINE v1.5</title>
 <link rel="stylesheet" href="app.css">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
@@ -36,7 +36,7 @@
     <div class="boot-ring"><i></i><i></i></div>
     <div class="boot-bolt">⚡</div>
     <div class="boot-name">OVERCLOCK</div>
-    <div class="boot-tag">DESKTOP ENGINE v1.4 · FPS BEAST+</div>
+    <div class="boot-tag">DESKTOP ENGINE v1.5 · LIVE + SAFE</div>
     <div class="boot-bar"><i></i></div>
     <div class="boot-steps" id="bootSteps">caricamento moduli…</div>
     <div class="boot-sub">© 2026 REGA</div>
@@ -44,7 +44,7 @@
 </div>
 
 <div class="titlebar">
-  <span class="tb-brand"><b>⚡ OVERCLOCK</b> <em>DESKTOP ENGINE v1.4</em></span>
+  <span class="tb-brand"><b>⚡ OVERCLOCK</b> <em>DESKTOP ENGINE v1.5</em></span>
   <span class="status" id="boostStatus">[Status: BOOSTED ⚡]</span>
   <span class="wins"><i>—</i><i>▢</i><i>✕</i></span>
 </div>
@@ -123,6 +123,23 @@ Seleziona un buff e premi APPLY FREE BUFF.</pre>
         <p class="mut">GPU MAX + CPU MAX + <b>NVIDIA MAX</b> + extra in un click. Le app in background (Discord, browser, musica) <b>non vengono toccate</b>: nessun freeze. Tutto resta anche dopo aver chiuso l'app.</p>
         <p class="mut tiny">⚠️ Onesto: nessun software fa ×100 FPS — qui spremi il massimo via software. Su PC inchiodati dal sistema il salto si sente, su una GPU già al 99% il margine è fisico.</p>
       </header>
+
+      <div class="set-card live-card" id="liveCard">
+        <div class="card-head">
+          <h3>📊 Monitor in tempo reale <small class="mut" id="liveSrc">lettura dal sistema…</small></h3>
+          <span class="badge ok" id="liveBadge">ogni 1 s</span>
+        </div>
+        <p class="mut tiny">Valori misurati adesso dal PC, aggiornati ogni secondo. Dove Windows non espone il dato leggi <b>n/d</b>: nessun numero inventato.</p>
+        <div class="live-grid" id="liveTiles">
+          <div class="live-tile" data-k="cpu"><span>CPU</span><b id="ltCpu">…</b><small id="ltCpuSub">—</small><i class="bar"><em id="lbCpu"></em></i></div>
+          <div class="live-tile" data-k="ram"><span>RAM</span><b id="ltRam">…</b><small id="ltRamSub">—</small><i class="bar"><em id="lbRam"></em></i></div>
+          <div class="live-tile" data-k="gpu"><span>GPU</span><b id="ltGpu">…</b><small id="ltGpuSub">—</small><i class="bar"><em id="lbGpu"></em></i></div>
+          <div class="live-tile" data-k="temp"><span>Temp GPU</span><b id="ltTemp">…</b><small id="ltTempSub">—</small><i class="bar"><em id="lbTemp"></em></i></div>
+          <div class="live-tile" data-k="vram"><span>VRAM</span><b id="ltVram">…</b><small id="ltVramSub">—</small></div>
+          <div class="live-tile" data-k="clk"><span>Clock GPU</span><b id="ltClk">…</b><small id="ltClkSub">—</small></div>
+        </div>
+        <canvas id="liveChart" height="64"></canvas>
+      </div>
 
       <div class="set-card hero-launch">
         <div class="card-head">
@@ -380,6 +397,13 @@ Seleziona un buff e premi APPLY FREE BUFF.</pre>
           <pre data-log="health"></pre>
         </div>
       </div>
+      <div class="set-card">
+        <div class="card-head"><h3>💾 Salvataggi e ripristino</h3><span class="badge ok">reversibile</span></div>
+        <p class="mut">Ogni modifica dell'app salva il valore di prima in <code>~/.overclock</code>. Qui vedi i salvataggi: puoi annullare una singola modifica o rimettere tutto com'era prima, senza disinstallare nulla.</p>
+        <div class="row"><button class="ghost" id="snapRefresh">🔄 Aggiorna lista</button><button class="apply sm danger-btn" id="snapRestoreAll">↩ RIPRISTINA TUTTO COM'ERA</button></div>
+        <div id="snapList" class="snap-list mut">Caricamento…</div>
+        <pre data-log="snap"></pre>
+      </div>
       <div class="set-card danger">
         <div class="card-head"><h3>🧹 Disinstallazione e reset totale</h3><span class="badge danger">attenzione</span></div>
         <p class="mut">Prima <b>ripristina</b> (rimette PC, GPU, NVIDIA, giochi e aspetti come prima e pulisce i dati), poi <b>disinstalla</b> l'app. Niente resta sporco.</p>
@@ -390,8 +414,8 @@ Seleziona un buff e premi APPLY FREE BUFF.</pre>
       </div>
       <div class="grid-2">
         <div class="set-card">
-          <div class="card-head"><h3>© Crediti</h3><span class="badge">v1.4.3</span></div>
-          <p class="mut">OVERCLOCK Desktop Engine <b>v1.4.3 · SAFE</b> — creato da <b>REGA</b> © 2026. Interfaccia vetrata, avvio a frantumazione, NVIDIA MAX e ventole verificate.</p>
+          <div class="card-head"><h3>© Crediti</h3><span class="badge">v1.5.0</span></div>
+          <p class="mut">OVERCLOCK Desktop Engine <b>v1.5.0 · SAFE</b> — creato da <b>REGA</b> © 2026. Monitoraggio live reale, salvataggi con ripristino, NVIDIA MAX e ventole verificate.</p>
         </div>
         <div class="set-card">
           <div class="card-head"><h3>Provider cloud (opzionale)</h3><span class="badge">opzionale</span></div>
@@ -403,7 +427,7 @@ Seleziona un buff e premi APPLY FREE BUFF.</pre>
   </main>
 </div>
 
-<div class="app-version" id="appVersion">v1.4.3 · SAFE</div>
+<div class="app-version" id="appVersion">v1.5.0 · SAFE</div>
 <script src="renderer.js"></script>
 </body>
 </html>

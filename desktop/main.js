@@ -8,13 +8,24 @@ function createWindow() {
   // v1.1: splash animata + finestra mostrata subito.
   win = new BrowserWindow({
     width: 1240, height: 800, minWidth: 1024, minHeight: 680,
-    title: 'OVERCLOCK DESKTOP ENGINE v1.4',
+    title: 'OVERCLOCK DESKTOP ENGINE v1.5',
     backgroundColor: '#07070f',
     autoHideMenuBar: true,
-    show: true,
+    show: !process.env.OC_SMOKE,
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // Controllo automatico (OC_SMOKE=1): finestra nascosta, legge i valori del monitor live e chiude.
+  if (process.env.OC_SMOKE) {
+    win.webContents.on('console-message', (_e, level, message) => { if (level >= 2) console.log('[renderer error]', message); });
+    win.webContents.once('did-finish-load', () => setTimeout(async () => {
+      try {
+        const r = await win.webContents.executeJavaScript(`JSON.stringify({ cpu: document.getElementById('ltCpu').textContent, ram: document.getElementById('ltRam').textContent, gpu: document.getElementById('ltGpu').textContent, temp: document.getElementById('ltTemp').textContent, clk: document.getElementById('ltClk').textContent, vram: document.getElementById('ltVram').textContent, src: document.getElementById('liveSrc').textContent, snaps: document.querySelectorAll('.snap-row').length, ver: document.getElementById('appVersion').textContent })`);
+        console.log('[smoke]', r);
+      } catch (e) { console.log('[smoke err]', e.message); }
+      app.quit();
+    }, 4500));
+  }
   win.once('ready-to-show', () => win.show());
 }
 
@@ -26,6 +37,10 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 ipcMain.handle('sys:stats', async () => getSystemStats());
+ipcMain.handle('rt:sample', async () => require('./modules/realtime').sample());
+ipcMain.handle('snap:list', async () => require('./modules/snapshots').list());
+ipcMain.handle('snap:restore-all', async () => require('./modules/snapshots').restoreAll());
+ipcMain.handle('snap:restore-one', async (_e, key) => require('./modules/snapshots').restoreOne(key));
 ipcMain.handle('sys:run', async (_e, action, mode) => {
   const booster = require('./modules/system-booster');
   const map = {

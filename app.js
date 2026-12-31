@@ -5,13 +5,13 @@
   const GITHUB_REPO = 'rega07cr/overclock';
   const ua = navigator.userAgent;
   const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  let os = 'win', label = 'Download for Windows (x64)', file = 'releases/overclock-1.4.3-win-setup.exe';
-  if (/Mac|darwin/i.test(platform + ua)) { os = 'mac'; label = 'Download for macOS (Universal)'; file = 'releases/overclock-1.4.3-mac-universal.dmg'; }
-  else if (/Linux|X11/i.test(platform + ua)) { os = 'linux'; label = 'Download for Linux (.AppImage)'; file = 'releases/overclock-1.4.3-linux.AppImage'; }
+  let os = 'win', label = 'Download for Windows (x64)', file = 'releases/overclock-1.5.0-win-setup.exe';
+  if (/Mac|darwin/i.test(platform + ua)) { os = 'mac'; label = 'Download for macOS (Universal)'; file = 'releases/overclock-1.5.0-mac-universal.dmg'; }
+  else if (/Linux|X11/i.test(platform + ua)) { os = 'linux'; label = 'Download for Linux (.AppImage)'; file = 'releases/overclock-1.5.0-linux.AppImage'; }
   const releasePage = GITHUB_REPO && !/TUO-NOME|USERNAME|ESEMPIO/i.test(GITHUB_REPO)
     ? 'https://github.com/' + GITHUB_REPO + '/releases/latest' : null;
-  // Asset reali pubblicati dalla CI (nomi esatti della Release v1.4.3)
-  const ASSET = { win: 'Overclock.Setup.1.4.3.exe', mac: 'Overclock-1.4.3-arm64.dmg', linux: '' };
+  // Asset reali pubblicati dalla CI (nomi esatti della Release v1.5.0)
+  const ASSET = { win: 'Overclock.Setup.1.5.0.exe', mac: 'Overclock-1.5.0-arm64.dmg', linux: '' };
   if (releasePage) {
     // se l'asset non esiste (es. build Linux assente) si apre la pagina Releases
     file = ASSET[os] ? releasePage + '/download/' + ASSET[os] : releasePage; // download diretto dell'installer giusto
